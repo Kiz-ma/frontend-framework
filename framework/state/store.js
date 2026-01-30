@@ -15,7 +15,44 @@ export class Store {
         this.listeners = new Set();
 
         //Create a new proxy to wrap the initial state and intercept changes.
-        this.state = new Proxy(initialState, {
+        this.state = this._createProxy(initialState);
+    }
+
+    /**
+     * Recursively creates a proxy for the given target.
+     * @param {*} target - The object to create a proxy for.
+     * @returns {*} The proxy for the target.
+     */
+    _createProxy(target) {
+        //If the target is not an object, return it as is.
+        if (target === null || typeof target !== 'object') {
+            return target;
+        }
+
+        //Return a new proxy for the target.
+        return new Proxy(target, this._createProxyHandler());
+    }
+
+    /**
+     * Creates a proxy handler for the given target.
+     * @returns {Object} The proxy handler for the target.
+     */
+    _createProxyHandler() {
+        return {
+
+            //This function is called whenever a property is accessed on the state.
+            get: (target, property) => {
+                //Get the value of the property.
+                const value = target[property];
+
+                //If the value is an object, create a new proxy for it.
+                if (value && typeof value === 'object') {
+                    return this._createProxy(value);
+                }
+
+                //Return the value.
+                return value;
+            },
 
             //This function is called whenever a property is set(changed) on the state.
             set: (target, property, value) => {
@@ -27,8 +64,20 @@ export class Store {
 
                 //Return true to indicate that the set operation was successful(required by proxy).
                 return true;
+            },
+
+            //This function is called whenever a property is deleted from the state.
+            deleteProperty: (target, property) => {
+                //Delete the property from the target object.
+                delete target[property];
+
+                //Notify all listeners that the state has changed.
+                this.notify();
+
+                //Return true to indicate that the delete operation was successful(required by proxy).
+                return true;
             }
-        });
+        }
     }
 
     /**
