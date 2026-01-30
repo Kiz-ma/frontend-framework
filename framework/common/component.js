@@ -1,5 +1,6 @@
 import { Store } from "../state/store.js";
 import { mount } from "../dom/mount.js";
+import { patch } from "../dom/patch.js";
 
 /**
  * Base Component class that all components should extend.
@@ -39,6 +40,12 @@ export class Component {
 
     // Flag to prevent infinite re-render loops
     this._isRendering = false;
+
+    // Virtual node for the component
+    this._vnode = null;
+
+    // Props for the component
+    this.props = {};
   }
 
   /**
@@ -123,14 +130,17 @@ export class Component {
     this._isRendering = true;
 
     try {
-      // Clear previous content
-      this._container.innerHTML = "";
-
       // Get the virtual node from child's render method
-      const vnode = this.render();
+      const newVnode = this.render();
 
-      // Mount it to the real DOM
-      mount(vnode, this._container);
+      if (this._vnode) {
+        patch(this._vnode, newVnode);
+      } else {
+        this._container.innerHTML = "";
+        mount(newVnode, this._container);
+      }
+
+      this._vnode = newVnode;
     } catch (error) {
       console.error(`Error rendering ${this.constructor.name}:`, error);
 
@@ -151,5 +161,11 @@ export class Component {
     } finally {
       this._isRendering = false;
     }
+  }
+
+  update() {
+    const newVnode = this.render();
+    patch(this._vnode, newVnode);
+    this._vnode = newVnode;
   }
 }

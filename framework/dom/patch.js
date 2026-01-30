@@ -36,6 +36,16 @@ export function patch(oldVNode, newVNode) {
             else if (key === 'className') {
                 element.setAttribute('class', newValue);
             }
+            else if (key === 'value' && element.tagName === 'INPUT') {
+                element.value = newValue;
+            }
+            else if (typeof newValue === 'boolean') {
+                if (newValue) {
+                    element.setAttribute(key, '');
+                } else {
+                    element.removeAttribute(key);
+                }
+            }
             else {
                 element.setAttribute(key, newValue);
             }

@@ -71,8 +71,9 @@ export function mount(vnode, container) {
         }
     }
 
-    vnode.element = newElement;
     targetElement.appendChild(newElement);
+    vnode.element = newElement;
+    return newElement;
 
 }
 

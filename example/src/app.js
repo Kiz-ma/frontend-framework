@@ -1,5 +1,5 @@
 import { routes } from "./routes.js";
-import { Router } from "../framework/router/router.js";
+import { Router } from "../../framework/router/router.js";
 
 console.log("App starting");
 
