@@ -2,45 +2,102 @@ import { Component } from "../../../framework/common/component.js";
 import { bench } from "../../../framework/dom/bench.js";
 
 /**
- * TodoList Component
- * A complete todo application with add, toggle, and delete functionality
+ * TodoList Component with State Persistence
+ * Saves todos to localStorage automatically
  */
 export class TodoList extends Component {
   constructor() {
     super();
 
-    // Initialize state with sample todos
-    this.state = {
+    // Try to load saved state from localStorage
+    const savedState = this.loadState();
+
+    // Initialize state with saved data or defaults
+    this.state = savedState || {
       todos: [
         { id: 1, text: "Walk the dog", done: false },
         { id: 2, text: "Water the plants", done: false },
         { id: 3, text: "Sand the chairs", done: true },
       ],
       inputValue: "",
-      filter: "all", // 'all', 'active', 'completed'
+      filter: "all",
     };
+
+    // IMPORTANT: After setting this.state, the Component creates this._store
+    // We need to subscribe to it to save state on changes
+    // But we need to access it AFTER state is set
+
+    // Get the store instance (it's private, but we can access it)
+    if (this._store) {
+      this._store.subscribe(() => {
+        this.saveState();
+      });
+    }
+  }
+
+  /**
+   * Load state from localStorage
+   */
+  loadState() {
+    try {
+      const saved = localStorage.getItem("todolist-state");
+      if (saved) {
+        console.log("Loaded state from localStorage");
+        return JSON.parse(saved);
+      }
+    } catch (error) {
+      console.error("Failed to load state:", error);
+    }
+    return null;
+  }
+
+  /**
+   * Save state to localStorage
+   */
+  saveState() {
+    try {
+      // Create a clean copy of state (no circular references)
+      const stateToSave = {
+        todos: this.state.todos,
+        inputValue: this.state.inputValue,
+        filter: this.state.filter,
+      };
+      localStorage.setItem("todolist-state", JSON.stringify(stateToSave));
+      console.log("💾 State saved to localStorage");
+    } catch (error) {
+      console.error("Failed to save state:", error);
+    }
+  }
+
+  /**
+   * Clear saved state (useful for debugging)
+   */
+  clearSavedState() {
+    try {
+      localStorage.removeItem("todolist-state");
+      console.log("🗑️ Saved state cleared");
+    } catch (error) {
+      console.error("Failed to clear state:", error);
+    }
   }
 
   /**
    * Add a new todo
    */
   addTodo() {
-    // Validate input
     if (!this.state.inputValue || this.state.inputValue.trim().length < 3) {
       alert("Todo must be at least 3 characters long");
       return;
     }
 
-    // Create new todo object
     const newTodo = {
       id: Date.now(),
       text: this.state.inputValue.trim(),
       done: false,
     };
 
-    // Update state (triggers automatic re-render)
     this.state.todos = [...this.state.todos, newTodo];
-    this.state.inputValue = ""; // Clear input
+    this.state.inputValue = "";
   }
 
   /**
@@ -67,15 +124,6 @@ export class TodoList extends Component {
   }
 
   /**
-   * Handle Enter key in input
-   */
-  handleKeyDown(event) {
-    if (event.key === "Enter") {
-      this.addTodo();
-    }
-  }
-
-  /**
    * Change filter
    */
   setFilter(filter) {
@@ -94,7 +142,7 @@ export class TodoList extends Component {
     if (filter === "completed") {
       return todos.filter((todo) => todo.done);
     }
-    return todos; // 'all'
+    return todos;
   }
 
   /**
@@ -118,9 +166,7 @@ export class TodoList extends Component {
           className: "todo-input",
           placeholder: "What needs to be done? (min 3 chars)",
           value: this.state.inputValue,
-          // Note: Using onInput for better compatibility with the event delegation
           onInput: (e) => this.handleInput(e),
-          // onKeyDown might not work with current event delegation - needs testing
         }),
         bench(
           "button",
@@ -189,19 +235,13 @@ export class TodoList extends Component {
                   className: todo.done ? "todo-item done" : "todo-item",
                 },
                 [
-                  // Checkbox
                   bench("input", {
                     type: "checkbox",
                     className: "todo-checkbox",
                     checked: todo.done,
-                    // onChange might not work with current delegation - testing needed
                     onClick: () => this.toggleTodo(todo.id),
                   }),
-
-                  // Todo text
                   bench("span", { className: "todo-text" }, [todo.text]),
-
-                  // Delete button
                   bench(
                     "button",
                     {
