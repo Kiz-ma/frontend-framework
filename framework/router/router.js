@@ -71,10 +71,8 @@ export class Router {
       this.outlet.innerHTML = '';
 
       // Render the new component
-      // TODO: Import the 'mount' function from DOM engine
       console.log(`Switched to ${path}. Rendering component...`);
-
-      // mount(component.render(), this.outlet); <--- Eventually this
+      mount(component.render(), this.outlet);
     } else {
       console.error("404 Not Found");
     }
