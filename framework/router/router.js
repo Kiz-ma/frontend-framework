@@ -72,7 +72,7 @@ export class Router {
 
       // Render the new component
       console.log(`Switched to ${path}. Rendering component...`);
-      mount(component.render(), this.outlet);
+      component.mountTo(this.outlet);
     } else {
       console.error("404 Not Found");
     }

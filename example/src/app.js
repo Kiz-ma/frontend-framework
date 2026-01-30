@@ -1,11 +1,10 @@
-import { TodoList } from "./components/TodoList.js";
+import { routes } from "./routes.js";
+import { Router } from "../framework/router/router.js";
 
-console.log("🚀 App starting...");
+console.log("App starting");
 
-// Create the TodoList component
-const todoApp = new TodoList();
-
-// Mount it to the #app div
-todoApp.mountTo("#app");
+// Initialize router and mount it to the app container
+const router = new Router(routes);
+router.init(document.querySelector("#app"));
 
 console.log("!!!!App mounted successfully!!!!");
