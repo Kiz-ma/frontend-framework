@@ -1,6 +1,6 @@
 import { bench } from '../framework/dom/bench.js';
 import { mount } from '../framework/dom/mount.js';
-import { patch } from '../framework/dom/mount.js';
+import { patch } from '../framework/dom/patch.js';
 
 /* 
  * 🧪 THE ULTRA TEST SUITE 🧪
@@ -102,9 +102,9 @@ function verifyPatchLogic() {
     document.body.appendChild(testRoot);
 
     // 2. Initial Render
-    const oldVNode = bench('div', { 
-        id: 'box', 
-        style: { color: 'blue', padding: '10px' } 
+    const oldVNode = bench('div', {
+        id: 'box',
+        style: { color: 'blue', padding: '10px' }
     }, [
         'Text 1',
         bench('span', {}, ['Child A'])
@@ -112,12 +112,12 @@ function verifyPatchLogic() {
 
     mount(oldVNode, testRoot);
     const realElement = document.getElementById('box');
-    
+
     console.log("1. Mounted:", realElement.outerHTML);
 
     // 3. Create Update (Change Color, Change Text, Add Child)
-    const newVNode = bench('div', { 
-        id: 'box', 
+    const newVNode = bench('div', {
+        id: 'box',
         style: { color: 'red', padding: '10px', border: '1px solid black' } // Changed/Added Style
     }, [
         'Text 1 UPDATED',               // Text Change
