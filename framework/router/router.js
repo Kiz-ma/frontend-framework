@@ -67,6 +67,8 @@ export class Router {
       // Create a new instance of the component
       const component = new ComponentClass();
 
+      component.props = { route: path };
+
       // Wipe the previous screen
       this.outlet.innerHTML = '';
 
