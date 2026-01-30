@@ -1,69 +1,155 @@
-// component.js - THIS CODE DOES NOT RUN YET
-// This is simply to agree on the syntax.
+import { Store } from "../state/store.js";
+import { mount } from "../dom/mount.js";
 
-// ---------------------------------------------------------
-// AGREEMENT 1: HOW WE WRITE HTML (Person 1's headache)
-// ---------------------------------------------------------
-// Since we don't have JSX, we need a helper function. 
-// Let's call it 'h' (standard convention for "hyperscript").
-// syntax: h(tag, props, children)
+/**
+ * Base Component class that all components should extend.
+ * Provides reactive state management and automatic re-rendering.
+ *
+ * @example
+ * class TodoList extends Component {
+ *     constructor() {
+ *         super();
+ *         this.state = { todos: [] };
+ *     }
+ *
+ *     addTodo(text) {
+ *         this.state.todos = [...this.state.todos, { id: Date.now(), text }];
+ *         // Automatically re-renders!
+ *     }
+ *
+ *     render() {
+ *         return bench('div', {}, [
+ *             bench('h1', {}, ['My Todos']),
+ *             bench('ul', {},
+ *                 this.state.todos.map(todo =>
+ *                     bench('li', {}, [todo.text])
+ *                 )
+ *             )
+ *         ]);
+ *     }
+ * }
+ */
+export class Component {
+  constructor() {
+    // Store instance for reactive state
+    this._store = null;
 
-import { bench } from './framework/dom';
+    // Container element where component is mounted
+    this._container = null;
 
-const myElement = bench('div', { class: 'container' }, [
-    bench('h1', {}, ['Hello World']),
-    bench('button', { onClick: () => console.log('clicked') }, ['Click Me'])
-]);
+    // Flag to prevent infinite re-render loops
+    this._isRendering = false;
+  }
 
+  /**
+   * Get the component's reactive state
+   * @returns {Proxy} The reactive state object
+   */
+  get state() {
+    if (!this._store) {
+      // Initialize with empty state if not set yet
+      this._store = new Store({});
 
-// ---------------------------------------------------------
-// AGREEMENT 2: HOW COMPONENTS WORK (Person 3's headache)
-// ---------------------------------------------------------
-// We agree that all components extend a base 'Component' class.
-// They must have a 'state' and a 'render' method.
+      // Subscribe to state changes to trigger re-renders
+      this._store.subscribe(() => {
+        this.reRender();
+      });
+    }
+    return this._store.state;
+  }
 
-import { Component } from './framework/component';
+  /**
+   * Set the component's initial state
+   * Called when you do: this.state = { count: 0 }
+   * @param {Object} initialState - The initial state object
+   */
+  set state(initialState) {
+    // Create a new Store with the initial state
+    this._store = new Store(initialState);
 
-class Counter extends Component {
-    constructor() {
-        super();
-        // Person 2 needs to ensure this state is "Reactive"
-        this.state = { count: 0 };
+    // Subscribe to re-render on any state changes
+    this._store.subscribe(() => {
+      this.reRender();
+    });
+  }
+
+  /**
+   * Render method - MUST be overridden by child classes
+   * Should return a virtual node created with bench()
+   *
+   * @returns {Object} Virtual node
+   * @throws {Error} If not implemented by child class
+   */
+  render() {
+    throw new Error(`${this.constructor.name} must implement render() method`);
+  }
+
+  /**
+   * Mount this component to a DOM container
+   * @param {HTMLElement|string} container - DOM element or selector string
+   */
+  mountTo(container) {
+    // Handle string selectors like '#app'
+    if (typeof container === "string") {
+      this._container = document.querySelector(container);
+    } else {
+      this._container = container;
     }
 
-    increment() {
-        // We agree to simple state mutation (because we will use Proxies)
-        // No need for this.setState({ count: this.state.count + 1 })
-        this.state.count++;
+    // Perform initial render
+    this.reRender();
+  }
+
+  /**
+   * Re-render the component
+   * Called automatically when state changes
+   * Can also be called manually if needed
+   */
+  reRender() {
+    // Prevent infinite render loops
+    if (this._isRendering) {
+      console.warn(
+        `${this.constructor.name}: Already rendering, skipping re-render`,
+      );
+      return;
     }
 
-    render() {
-        // Returns the 'h' structure from Agreement 1
-        return h('div', {}, [
-            h('h2', {}, [`Count: ${this.state.count}`]),
-            h('button', { onClick: () => this.increment() }, ['+1'])
-        ]);
+    // Can't render without a container
+    if (!this._container) {
+      console.warn(`${this.constructor.name}: No container set, cannot render`);
+      return;
     }
+
+    this._isRendering = true;
+
+    try {
+      // Clear previous content
+      this._container.innerHTML = "";
+
+      // Get the virtual node from child's render method
+      const vnode = this.render();
+
+      // Mount it to the real DOM
+      mount(vnode, this._container);
+    } catch (error) {
+      console.error(`Error rendering ${this.constructor.name}:`, error);
+
+      // Show error in UI for debugging
+      this._container.innerHTML = `
+                <div style="
+                    color: #e74c3c;
+                    padding: 1rem;
+                    border: 2px solid #e74c3c;
+                    border-radius: 4px;
+                    background: #fadbd8;
+                    font-family: monospace;
+                ">
+                    <strong>❌ Render Error in ${this.constructor.name}:</strong><br>
+                    ${error.message}
+                </div>
+            `;
+    } finally {
+      this._isRendering = false;
+    }
+  }
 }
-
-
-// ---------------------------------------------------------
-// AGREEMENT 3: HOW ROUTING WORKS (Person 2's headache)
-// ---------------------------------------------------------
-// We agree to map URL strings to Component Classes.
-
-const routes = {
-    '/': HomePage,
-    '/counter': Counter,
-    '/todos': TodoList
-};
-
-
-// ---------------------------------------------------------
-// AGREEMENT 4: HOW TO START THE APP (Group Effort)
-// ---------------------------------------------------------
-// We agree on a simple init function.
-
-import { init } from './framework';
-
-init('#app', routes);
