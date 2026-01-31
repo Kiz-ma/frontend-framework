@@ -1,6 +1,10 @@
 import { TodoList } from './components/TodoList.js';
+import { PerformancePage } from './components/PerformancePage.js';
+import { PerformanceTestNoVirtual } from './components/PerformanceTestNoVirtual.js';
 
 export const routes = {
     '/': TodoList,
-    '/example/': TodoList
+    '/index.html': TodoList,
+    '/performance': PerformancePage,
+    '/performance-bad': PerformanceTestNoVirtual
 };

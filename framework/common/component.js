@@ -31,7 +31,7 @@ import { patch } from "../dom/patch.js";
  * }
  */
 export class Component {
-  constructor() {
+  constructor(props = {}) {
     // Store instance for reactive state
     this._store = null;
 
@@ -45,7 +45,7 @@ export class Component {
     this._vnode = null;
 
     // Props for the component
-    this.props = {};
+    this.props = props;
   }
 
   /**

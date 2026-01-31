@@ -18,20 +18,12 @@ export function patch(oldVNode, newVNode) {
         const oldValue = oldProps[key];
         const newValue = newProps[key];
         if (oldValue !== newValue) {
-            // We can reuse the logic from mount() directly here?
-            // Or better, let's extract that property-setting logic into a helper function later.
-            // For now, let's just create a helper for this iteration.
-
-            // Check if it's an event...
             if (key.startsWith('on')) {
                 const eventName = key.slice(2).toLowerCase();
-                // Update the internal handler
                 element[`_${eventName}`] = newValue;
             }
             else if (key === 'style') {
-                // Merge styles
                 Object.assign(element.style, newValue);
-                // Note: We might need to handle removed styles too, but let's start simple
             }
             else if (key === 'className') {
                 element.setAttribute('class', newValue);

@@ -5,7 +5,7 @@ export function mount(vnode, container) {
 
     if (targetElement.isConnected && !targetElement._hasListener) {
         // List all events we want to support
-        const events = ['click', 'dblclick', 'input', 'change', 'submit', 'keydown', 'keyup', 'focusin', 'focusout'];
+        const events = ['click', 'dblclick', 'input', 'change', 'submit', 'keydown', 'keyup', 'focusin', 'focusout', 'scroll'];
 
         for (const eventType of events) {
             targetElement.addEventListener(eventType, (event) => {
@@ -20,14 +20,17 @@ export function mount(vnode, container) {
                     }
                     target = target.parentNode;
                 }
-            });
+            }, { capture: true }
+            );
         }
         targetElement._hasListener = true; // Mark it so we don't add 2 listeners
     }
 
     if (typeof vnode.tag === 'function') {
         const componentInstance = new vnode.tag(vnode.props);
+        componentInstance._container = targetElement;
         const blueprint = componentInstance.render();
+        componentInstance._vnode = blueprint;
         return mount(blueprint, container);
     }
 
