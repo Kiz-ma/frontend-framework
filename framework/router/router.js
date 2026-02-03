@@ -69,15 +69,31 @@ export class Router {
    * @param {string} path - The path to route to.
    */
   handleRoute(path) {
-    // Try to find the component class for this path
-    // We treat the path from the hash as the source of truth
-    let ComponentClass = this.routes[path];
+    let ComponentClass = null;
+    let params = {};
 
-    // If not found, try normalizing:
-    // 1. If path has trailing slash, try removing it
-    // 2. If path doesn't have trailing slash, try adding it
+    // 1. Exact match
+    if (this.routes[path]) {
+      ComponentClass = this.routes[path];
+    } else {
+      // 2. Dynamic route matching
+      // Iterate over defined routes to find a matching pattern
+      for (const routePath of Object.keys(this.routes)) {
+        if (routePath.includes(':')) {
+          const match = this.matchDynamicRoute(routePath, path);
+          if (match) {
+            ComponentClass = this.routes[routePath];
+            params = match;
+            break;
+          }
+        }
+      }
+    }
+
+    // 3. Trailing slash normalization fallback (if still no match)
     if (!ComponentClass) {
       if (path.endsWith('/') && path.length > 1) {
+        // quick check for simple routes
         ComponentClass = this.routes[path.slice(0, -1)];
       } else if (!path.endsWith('/')) {
         ComponentClass = this.routes[path + '/'];
@@ -85,10 +101,13 @@ export class Router {
     }
 
     if (ComponentClass) {
-      // Create a new instance of the component
-      const component = new ComponentClass();
+      const props = {
+        route: path,
+        params: params
+      };
 
-      component.props = { route: path };
+      // Create a new instance of the component, passing props immediately
+      const component = new ComponentClass(props);
 
       // Wipe the previous screen
       this.outlet.innerHTML = '';
@@ -106,5 +125,38 @@ export class Router {
         </div>
       `;
     }
+  }
+
+  /**
+   * Helper to match a current path against a route pattern
+   * @param {string} pattern - Route pattern e.g. "/filter/:status"
+   * @param {string} path - Current path e.g. "/filter/active"
+   * @returns {Object|null} - Params object {status: "active"} or null if no match
+   */
+  matchDynamicRoute(pattern, path) {
+    const patternSegments = pattern.split('/');
+    const pathSegments = path.split('/');
+
+    if (patternSegments.length !== pathSegments.length) {
+      return null;
+    }
+
+    const params = {};
+
+    for (let i = 0; i < patternSegments.length; i++) {
+      const patternSegment = patternSegments[i];
+      const pathSegment = pathSegments[i];
+
+      if (patternSegment.startsWith(':')) {
+        // It's a param, extract it
+        const paramName = patternSegment.slice(1);
+        params[paramName] = pathSegment;
+      } else if (patternSegment !== pathSegment) {
+        // Static segment mismatch
+        return null;
+      }
+    }
+
+    return params;
   }
 }

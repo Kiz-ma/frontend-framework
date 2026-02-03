@@ -6,5 +6,6 @@ export const routes = {
     '/': TodoList,
     '/index.html': TodoList,
     '/performance': PerformancePage,
-    '/performance-bad': PerformanceTestNoVirtual
+    '/performance-bad': PerformanceTestNoVirtual,
+    '/filter/:status': TodoList
 };

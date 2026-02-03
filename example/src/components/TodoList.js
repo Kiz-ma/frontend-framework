@@ -1,23 +1,32 @@
 import { Component } from "../../../framework/common/component.js";
 import { bench } from "../../../framework/dom/bench.js";
 import { http } from "../../../framework/common/http.js";
+import { store } from "../store.js";
 
 /**
  * TodoList Component with Backend Integration
  * Demonstrates framework's HTTP module with full CRUD operations
  */
 export class TodoList extends Component {
-  constructor() {
-    super();
+  constructor(props) {
+    super(props);
 
     // Initialize state
+    // Use URL params for initial filter if available
+    const initialFilter = this.props.params && this.props.params.status
+      ? this.props.params.status
+      : "all";
+
     this.state = {
       todos: [],
       inputValue: "",
-      filter: "all",
+      filter: initialFilter,
       loading: true,
       error: null,
     };
+
+    // Subscribe to global store for theming
+    store.subscribe(() => this.reRender());
 
     // Load todos from backend
     this.loadTodos();
@@ -123,6 +132,8 @@ export class TodoList extends Component {
    */
   setFilter(filter) {
     this.state.filter = filter;
+    // Update URL to match filter
+    window.location.hash = `#/filter/${filter}`;
   }
 
   /**
@@ -208,6 +219,24 @@ export class TodoList extends Component {
           },
           ["🌐 Connected to backend API"],
         ),
+        // Theme Toggle from Global Store
+        bench("button", {
+          style: {
+            marginTop: "0.5rem",
+            marginLeft: "1rem",
+            padding: "2px 8px",
+            fontSize: "0.8em",
+            cursor: "pointer",
+            background: "transparent",
+            border: "1px solid rgba(255,255,255,0.5)",
+            color: "white",
+            borderRadius: "4px"
+          },
+          onClick: () => {
+            store.state.theme = store.state.theme === 'dark' ? 'light' : 'dark';
+          }
+        }, [`Theme: ${store.state.theme}`]),
+
         bench("div", { style: { marginTop: "1rem" } }, [
           bench(
             "a",
@@ -298,44 +327,44 @@ export class TodoList extends Component {
       // Todo list
       filteredTodos.length === 0
         ? bench("div", { className: "empty-state" }, [
-            bench("p", {}, ["🎉"]),
-            bench("p", {}, ["No todos here!"]),
-            bench("p", { className: "empty-subtitle" }, [
-              this.state.filter === "all"
-                ? "Add a todo above to get started"
-                : `No ${this.state.filter} todos`,
-            ]),
-          ])
+          bench("p", {}, ["🎉"]),
+          bench("p", {}, ["No todos here!"]),
+          bench("p", { className: "empty-subtitle" }, [
+            this.state.filter === "all"
+              ? "Add a todo above to get started"
+              : `No ${this.state.filter} todos`,
+          ]),
+        ])
         : bench(
-            "ul",
-            { className: "todo-list" },
-            filteredTodos.map((todo) =>
-              bench(
-                "li",
-                {
-                  key: todo.id,
-                  className: todo.done ? "todo-item done" : "todo-item",
-                },
-                [
-                  bench("input", {
-                    type: "checkbox",
-                    className: "todo-checkbox",
-                    checked: todo.done,
-                    onClick: () => this.toggleTodo(todo.id),
-                  }),
-                  bench("span", { className: "todo-text" }, [todo.text]),
-                  bench(
-                    "button",
-                    {
-                      className: "delete-button",
-                      onClick: () => this.deleteTodo(todo.id),
-                    },
-                    ["×"],
-                  ),
-                ],
-              ),
+          "ul",
+          { className: "todo-list" },
+          filteredTodos.map((todo) =>
+            bench(
+              "li",
+              {
+                key: todo.id,
+                className: todo.done ? "todo-item done" : "todo-item",
+              },
+              [
+                bench("input", {
+                  type: "checkbox",
+                  className: "todo-checkbox",
+                  checked: todo.done,
+                  onClick: () => this.toggleTodo(todo.id),
+                }),
+                bench("span", { className: "todo-text" }, [todo.text]),
+                bench(
+                  "button",
+                  {
+                    className: "delete-button",
+                    onClick: () => this.deleteTodo(todo.id),
+                  },
+                  ["×"],
+                ),
+              ],
             ),
           ),
+        ),
 
       // Footer with stats
       bench("footer", { className: "todo-footer" }, [
