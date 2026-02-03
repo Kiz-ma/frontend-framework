@@ -203,7 +203,17 @@ export class TodoList extends Component {
     const activeTodosCount = this.state.todos.filter((t) => !t.done).length;
     const completedTodosCount = this.state.todos.filter((t) => t.done).length;
 
-    return bench("div", { className: "todo-container" }, [
+    const isDark = store.state.theme === 'dark';
+    const containerClass = `todo-container${isDark ? ' theme-dark' : ''}`;
+
+    // Apply theme to body for background change
+    if (isDark) {
+      document.body.classList.add('theme-dark');
+    } else {
+      document.body.classList.remove('theme-dark');
+    }
+
+    return bench("div", { className: containerClass }, [
       // Header with performance test links
       bench("header", { className: "todo-header" }, [
         bench("h1", { className: "todo-title" }, ["📝 My Todo List"]),
