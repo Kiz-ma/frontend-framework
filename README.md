@@ -265,14 +265,11 @@ The `example/` folder contains a fully-featured Todo application demonstrating:
 | **Component** | ✅ Complete | Base class with lifecycle |
 | **http** | ✅ Complete | Full CRUD HTTP wrapper |
 | **Router** | ✅ Complete | Client-side routing |
-| **mount()** | 🟡 95% Complete | DOM rendering (event fix needed) |
+| **mount()** | ✅ Complete | DOM rendering |
 
 ### ⚠️ Known Issues
 
-1. **Event Delegation** - Event handlers are attached but delegation needs refinement
-   - **Impact:** Buttons don't respond to clicks yet
-   - **Fix:** Change event delegation to direct `addEventListener`
-   - **Status:** Minor fix, 5-minute change
+1. **None** - All core features are implemented and verified.
 
 ---
 
