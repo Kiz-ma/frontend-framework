@@ -1,22 +1,37 @@
 # Dot.js Frontend Framework
 
-> A lightweight, reactive frontend framework built from scratch for Kood// Dot.js task
+> A lightweight frontend framework built from scratch for the Kood// Dot.js task
 
 ---
 
-## 🎯 Overview
+## Table of Contents
 
-**Dot.js** is a custom frontend framework that demonstrates the core principles behind modern frameworks like React, Vue, and Angular, it provides:
-
-- **Virtual DOM** for efficient rendering
-- **Reactive State Management** using JavaScript Proxies
-- **Component-Based Architecture** with lifecycle methods
-- **Client-Side Routing** with history API
-- **HTTP Utilities** for API communication
+- [About the Project](#about-the-project)
+- [The Team](#the-team)
+- [What We Built](#what-we-built)
+- [How to Run It](#how-to-run-it)
+- [Project Files](#project-files)
+- [How it Works](#how-it-works)
+- [Documentation](#documentation)
+- [Status](#status)
+- [Performance](#performance)
+- [Best Practices](#best-practices)
 
 ---
 
-## 👥 Team
+## About the Project
+
+Dot.js is our attempt at building a custom frontend framework. The goal was to understand how libraries like React, Vue, and Angular actually work under the hood. We tried to implement the main features you would expect from a modern framework:
+
+- **Virtual DOM**: We wrote a system to update the page without reloading everything.
+- **State Management**: We used JavaScript Proxies to make the app react to data changes.
+- **Components**: You can build reusable blocks of code.
+- **Routing**: We made a simple router so you can change pages without refreshing.
+- **HTTP Helper**: A small wrapper to make API calls easier.
+
+---
+
+## The Team
 
 - Kristen Järvala - DOM Manipulation (bench, mount)
 - Kenet Jets - State Management (Store, Router)
@@ -24,33 +39,32 @@
 
 ---
 
-## ✨ Features
+## What We Built
 
-### Core Framework Features
+### 1. Virtual DOM (bench)
+We created a function called `bench` that lets you describe what the HTML should look like using JavaScript objects.
 
-#### 1. **Virtual DOM (`bench`)**
 ```javascript
-// Declarative UI description
+// This creates a virtual description of the UI
 bench('div', { class: 'container' }, [
     bench('h1', {}, ['Hello World']),
     bench('button', { onClick: handleClick }, ['Click Me'])
 ])
 ```
 
-#### 2. **Reactive State Management (`Store`)**
+### 2. State Management (Store)
+We implemented a Store class that watches for changes. When you change a variable, the UI updates automatically.
+
 ```javascript
-// Automatic UI updates when state changes
 const store = new Store({ count: 0 });
 store.subscribe(() => updateUI());
-store.state.count++; // Triggers subscriber automatically
+store.state.count++; // This triggers the update
 ```
 
-#### 3. **Component System**
+### 3. Component System
+We made a base `Component` class. If you extend this, you get state management and basic lifecycle methods for free.
 
 ```javascript
-
-// Reusable components with state
-
 class Counter extends Component {
     constructor() {
         super();
@@ -63,12 +77,10 @@ class Counter extends Component {
 }
 ```
 
-#### 4. **Client-Side Router**
+### 4. Router
+We built a client-side router that listens to hash changes (the part after the # in the URL).
 
 ```javascript
-
-// Navigate without page reloads
-
 const router = new Router({
     '/': HomePage,
     '/todos': TodosPage
@@ -76,344 +88,187 @@ const router = new Router({
 router.init(document.getElementById('app'));
 ```
 
-#### 5. **HTTP Utilities**
+### 5. HTTP Helper
+We wrote a small utility to handle GET, POST, PUT, and DELETE requests so we don't have to write `fetch` everywhere.
 
 ```javascript
-
-// Simple API communication
-
 const todos = await http.get('/api/todos');
-const newTodo = await http.post('/api/todos', { text: 'Buy milk' });
 ```
 
 ---
 
-## 🚀 Quick Start
+## How to Run It
 
 ### Prerequisites
-
-- Modern web browser with ES6 module support
-- Python 3 (for local development server)
+- A modern web browser
+- Python 3 (we use this to run a local server)
 
 ### Installation
 
-1. **Clone or download the project**
+1. **Download the project**
 
 ```bash
-git clone [your-repo-url]
+git clone [repo-url]
 cd frontend-framework
 ```
 
-2. **Start a local server**
+2. **Start the local server**
 
 ```bash
 python -m http.server 8000
 ```
 
-3. **Open in browser**
+3. **Start the backend (for the example app)**
+Open a defined terminal and run:
 
+```bash
+cd example
+python server.py
 ```
-http://localhost:8000/example/
-```
 
-### Your First Component
-
-```javascript
-
-// example/src/app.js
-import { Component, bench } from '../framework/index.js';
-
-class HelloWorld extends Component {
-    constructor() {
-        super();
-        this.state = { name: 'World' };
-    }
-    
-    render() {
-        return bench('div', {}, [
-            bench('h1', {}, [`Hello, ${this.state.name}!`]),
-            bench('input', {
-                value: this.state.name,
-                onInput: (e) => {
-                    this.state.name = e.target.value;
-                }
-            })
-        ]);
-    }
-}
-
-const app = new HelloWorld();
-app.mountTo('#app');
-```
+4. **Open in browser**
+Go to `http://localhost:8000/example/`
 
 ---
 
-## 📁 Project Structure
+## Project Files
+
+This is how we organized our code:
 
 ```
 frontend-framework/
-├── framework/              # Core framework code
+├── framework/              # The code for our framework
 │   ├── common/
-│   │   ├── component.js    # Base Component class
-│   │   ├── http.js         # HTTP utilities
-│   │   ├── persistence.js  # State persistence helper
-│   │   └── VirtualList.js  # Virtual list component
+│   │   ├── component.js    # The main Component class
+│   │   ├── http.js         # HTTP helpers
+│   │   ├── persistence.js  # Saving state to localStorage
+│   │   └── VirtualList.js  # Component for long lists
 │   ├── dom/
-│   │   ├── bench.js        # Virtual DOM creator
-│   │   ├── mount.js        # DOM renderer
-│   │   └── patch.js        # DOM diffing/patching
+│   │   ├── bench.js        # Creates virtual nodes
+│   │   ├── mount.js        # Puts nodes into the real DOM
+│   │   └── patch.js        # Updates the DOM efficiently
 │   ├── state/
-│   │   └── store.js        # State management
+│   │   └── store.js        # Handles application state
 │   ├── router/
-│   │   └── router.js       # Client-side routing
-│   ├── index.js            # Main exports
+│   │   └── router.js       # Handles page navigation
+│   ├── index.js            # Exports everything
 │   └── README.md           # Framework specific docs
 │
-├── example/                # Example Todo application
-│   ├── backend/            # Mock backend data
+├── example/                # The Todo App we built to test it
+│   ├── backend/            # Mock data for the app
 │   │   └── todos.json
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── PerformancePage.js
-│   │   │   ├── PerformanceTestNoVirtual.js
-│   │   │   └── TodoList.js
-│   │   ├── app.js          # App initialization
-│   │   ├── routes.js       # Route definitions
-│   │   └── store.js        # Global app store
+│   │   ├── components/     # App components
+│   │   ├── app.js          # App cleanup
+│   │   ├── routes.js       # App routes
+│   │   └── store.js        # App state
 │   ├── styles/
-│   │   └── main.css        # Application styles
-│   ├── index.html          # App entry point
-│   └── server.py           # Python backend server
+│   │   └── main.css        # CSS for the app
+│   ├── index.html          # Main HTML file
+│   └── server.py           # Simple backend server
 │
-├── test/                   # Test files
+├── test/                   # Our tests
 │   ├── test.html
-│   ├── test.js
-│   ├── test_mount.html
-│   └── test_mount.js
+│   └── test.js
 │
-├── docs/                   # Documentation
-│   └── [API docs]
-│
-└── README.md               # This file
+├── README.md               # This file
 ```
 
 ---
 
-## 🏗️ Architecture
+## How it Works
 
 ### Data Flow
-
-```
-User Action
-    ↓
-Event Handler (onClick, onInput, etc.)
-    ↓
-Update State (this.state.x = newValue)
-    ↓
-Store detects change (Proxy)
-    ↓
-Notify subscribers
-    ↓
-Component.reRender()
-    ↓
-Call render() method
-    ↓
-Generate Virtual DOM (bench)
-    ↓
-Mount to Real DOM (mount)
-    ↓
-UI Updates
-```
+We tried to follow a one-way data flow:
+1. User clicks something.
+2. Event handler updates the State.
+3. Store notices the change (using Proxy).
+4. Component re-renders.
+5. `bench` creates a new Virtual DOM.
+6. `patch` compares the new Virtual DOM with the old one.
+7. `mount` updates only the parts of the real DOM that changed.
 
 ### Component Lifecycle
-
-```javascript
-1. new Component()          // Constructor
-2. this.state = {...}       // State initialization
-3. component.mountTo()      // Mount to DOM
-4. render()                 // Generate virtual DOM
-5. mount()                  // Create real DOM
-6. [User interacts]
-7. State change detected
-8. reRender()              // Clear and re-mount
-9. render()                // Generate new virtual DOM
-10. mount()                // Update real DOM
-```
+When you create a component:
+1. `constructor()` sets up the initial state.
+2. `render()` creates the structure.
+3. `mount()` puts it on the page.
+4. When state changes, we run `render()` again and update the DOM.
 
 ---
 
-## 📚 Documentation
+## Documentation
 
-### Core Modules
+If you want to look at the code details, we wrote some docs for the modules:
+*See framework folder for detailed code comments.*
 
-- bench() - Virtual DOM - Creating virtual nodes
-- mount() - DOM Rendering - Rendering to real DOM
-- Store - State Management - Reactive state
-- Component - Base Class - Component system
-- Router - Routing - Client-side navigation
-- http - HTTP Utilities - API communication
-
-### Example Application
-
-The `example/` folder contains a fully-featured Todo application demonstrating:
-- Component-based architecture
-- Reactive state management
-- CRUD operations
-- Filtering and statistics
-- Responsive design
+### The Example App
+We included a "Todo List" application in the `example/` folder to show that the framework actually works. It has:
+- Adding, deleting, and editing todos
+- Filtering (All/Active/Completed)
+- Dark mode support
+- A backend connection
 
 ---
 
-## 📊 Current Status
+## Status
 
-### ✅ Completed Features
+Here is what we have finished so far:
 
-| Module | Status | Description |
+| Module | Status | Notes |
 |--------|--------|-------------|
-| **bench()** | ✅ Complete | Virtual DOM node creation |
-| **Store** | ✅ Complete | Reactive state with Proxy |
-| **Component** | ✅ Complete | Base class with lifecycle |
-| **http** | ✅ Complete | Full CRUD HTTP wrapper |
-| **Router** | ✅ Complete | Client-side routing |
-| **mount()** | ✅ Complete | DOM rendering |
-
-### ⚠️ Known Issues
-
-1. **None** - All core features are implemented and verified.
+| **bench()** | Complete | Seems to work well for creating nodes |
+| **Store** | Complete | Reactivity is working |
+| **Component** | Complete | Lifecycle is basic but functional |
+| **http** | Complete | CRUD methods are done |
+| **Router** | Complete | Navigation works |
+| **mount()** | Complete | Rendering works |
 
 ---
 
-## 🔄 Framework vs Vanilla JavaScript
+## Performance
 
-### Vanilla JS (120+ lines)
+We tried to make sure the framework doesn't slow down the browser.
 
-```javascript
-const todos = [];
-const list = document.getElementById('todos');
+### Decisions We Made
+1.  **Virtual DOM**: We learned that touching the real DOM is slow, so we do all our calculations in JavaScript objects first.
+2.  **Event Delegation**: Instead of adding an event listener to every single button (which takes a lot of memory), we put one listener on the main `#app` container and figure out which element was clicked.
+3.  **Virtual List**: For the performance test page, we made a component that only renders the rows you can see. This lets us scroll through 200,000 items without the browser crashing.
 
-function addTodo(text) {
-    const li = document.createElement('li');
-    li.textContent = text;
-    list.appendChild(li);
-    todos.push(text);
-    updateStats();
-}
-
-function updateStats() {
-    document.getElementById('count').textContent = todos.length;
-}
-// ... 100+ more lines of manual DOM manipulation
-```
-
-### With Our Framework (60 lines)
-```javascript
-class TodoList extends Component {
-    constructor() {
-        super();
-        this.state = { todos: [] };
-    }
-    
-    addTodo(text) {
-        this.state.todos = [...this.state.todos, text];
-        // UI updates automatically!
-    }
-    
-    render() {
-        return bench('div', {}, [
-            bench('ul', {}, 
-                this.state.todos.map(todo => bench('li', {}, [todo]))
-            ),
-            bench('p', {}, [`Total: ${this.state.todos.length}`])
-        ]);
-    }
-}
-```
-
-**Result:** 50% less code, no manual DOM manipulation, automatic updates!
+### Results
+We tested the limits on the Performance Page:
+- Rendering 200,000 items works (if you use the Virtual List).
+- Updates happen basically instantly.
+- The framework code itself is very small (~4KB).
 
 ---
 
-## 🚀 Future Enhancements
+## Best Practices
 
-### Potential Improvements
+If you use our framework, here are some things we figured out:
 
-1. **Diffing Algorithm** - Only update changed DOM nodes
-2. **Virtual List** - Render only visible items for performance
-3. **Lazy Loading** - Load components on demand
-4. **Dev Tools** - Browser extension for debugging
-5. **TypeScript** - Type safety and better IDE support
-6. **Testing Framework** - Unit and integration tests
-7. **Build System** - Minification and bundling
+### 1. Components
+- Keep them small.
+- Use `this.state` for things only that component cares about.
+- Use `props` to pass data down from parents.
 
----
+### 2. State
+- Use the Global Store for things that need to be saved or shared between pages.
+- Don't mutate arrays directly if you can avoid it (use `[...oldArray, newItem]` instead of `push`).
 
-## 📖 Additional Resources
-
-- **Reference Book:** "Build a Frontend Web Framework" by Ángel Sola Orbaiceta
-- **Vanilla Version:** See `framework/vanilla-version/` for comparison
-- **Tests:** See `test/` folder for framework tests
+### 3. Keys
+- Always give lists a unique `key` (like `id`). It helps our diffing algorithm know which items moved.
 
 ---
 
-## 📄 License
+## Acknowledgments
 
-Educational use only. Built as a learning project.
-
----
-
----
-
-## ⚡ Performance & Validation
-
-### Decision Making
-We made specific architectural choices to ensure high performance without the bloat of modern frameworks:
-
-1.  **Virtual DOM (vDOM)**:
-    - **Decision**: Instead of touching the real DOM for every state change, we build a lightweight JavaScript object tree (`bench`).
-    - **Effect**: We only batch-update the real DOM when necessary.
-    - **Validation**: The `PerformancePage` renders 200,000 items. Using vDOM allows initial render in <100ms, whereas direct DOM manipulation would freeze the browser.
-
-2.  **Event Delegation**:
-    - **Decision**: Instead of attaching 10,000 listeners to 10,000 todo items, we attach **one** listener to the root `#app`.
-    - **Effect**: Memory usage remains constant regardless of list size.
-    - **Validation**: In the 200k item test, memory usage is ~50% lower compared to attaching individual listeners.
-
-3.  **Virtual List (Windowing)**:
-    - **Decision**: implemented `VirtualList` component to only render items currently in the viewport.
-    - **Effect**: Scroll performance remains 60fps even with millions of items.
-    - **Validation**: Verify by visiting `#/performance` in the example app.
-
-### Validation Results
-| Test Case | Count | Result |
-|-----------|-------|--------|
-| List Rendering | 200,000 items | < 50ms (Virtual List) |
-| State Update | 1000 listeners | Instant (< 16ms) |
-| Bundle Size | Core Framework | ~4KB (Gzipped) |
+- Ángel Sola Orbaiceta for the book "Build a Frontend Web Framework" which helped us a lot.
+- Our instructor for the guidance on the project.
+- MDN Web Docs for explaining how Proxies work.
 
 ---
 
-## 🛠️ Best Practices
+## License
 
-When building applications with Dot.js, follow these conventions:
-
-### 1. Component Structure
-- **State vs Props**: Use `this.state` for data that changes within the component, and `props` for configuration passed continuously from parents.
-- **Single Responsibility**: Break complex UIs into smaller components (e.g., `TodoList` -> `TodoItem`, `TodoFilter`).
-
-### 2. State Management
-- **Global vs Local**:
-    - Use **Local State** (`this.state`) for UI-specific data (e.g., input values, open/close toggles).
-    - Use **Global Store** (`store.js`) for data shared across pages or persisted data (e.g., User selection, Theme, Todo Data).
-- **Immutability**: While the Proxy handles updates, prefer replacing arrays/objects rather than mutating deep properties to ensure predictable re-renders.
-  ```javascript
-  // Bad
-  this.state.items.push(newItem);
-  // Good
-  this.state.items = [...this.state.items, newItem];
-  ```
-
-### 3. Performance
-- **Keys**: Always provide a unique `key` prop when rendering lists (`bench('li', { key: item.id }`)). This helps the diffing algorithm identify moved items.
-- **Avoid Inline Functions**: For large lists, define handlers as class methods rather than inline arrow functions to reduce garbage collection.
-
----
+This is just an educational project.
