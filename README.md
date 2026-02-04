@@ -30,14 +30,14 @@ cd frontend-framework
 ```
 
 ### 2. Running the Project
-We included a simple Python script that serves both the frontend files and a backend API.
 
+**Start the server**
+This handles saving your todos.
 ```bash
-# Runs the server at http://localhost:3000
 python example/server.py
 ```
 
-Open **[http://localhost:3000/example/](http://localhost:3000/example/)** in your browser to see the Todo App.
+Open **[http://localhost:8000/example/](http://localhost:8000/example/)** in your browser to see the Todo App.
 
 ---
 
@@ -183,5 +183,3 @@ frontend-framework/
 - Kristen Järvala
 - Kenet Jets
 - Ruuben Kangur
-
-*This is an educational project.*
