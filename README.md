@@ -154,37 +154,47 @@ app.mountTo('#app');
 frontend-framework/
 ├── framework/              # Core framework code
 │   ├── common/
-│   │   ├── component.js   # Base Component class
-│   │   └── http.js        # HTTP utilities
+│   │   ├── component.js    # Base Component class
+│   │   ├── http.js         # HTTP utilities
+│   │   ├── persistence.js  # State persistence helper
+│   │   └── VirtualList.js  # Virtual list component
 │   ├── dom/
-│   │   ├── bench.js       # Virtual DOM creator
-│   │   └── mount.js       # DOM renderer
+│   │   ├── bench.js        # Virtual DOM creator
+│   │   ├── mount.js        # DOM renderer
+│   │   └── patch.js        # DOM diffing/patching
 │   ├── state/
-│   │   └── store.js       # State management
+│   │   └── store.js        # State management
 │   ├── router/
-│   │   └── router.js      # Client-side routing
-│   └── index.js           # Main exports
+│   │   └── router.js       # Client-side routing
+│   ├── index.js            # Main exports
+│   └── README.md           # Framework specific docs
 │
-├── example/               # Example Todo application
-│   ├── index.html        # App entry point
+├── example/                # Example Todo application
+│   ├── backend/            # Mock backend data
+│   │   └── todos.json
 │   ├── src/
-│   │   ├── app.js        # App initialization
-│   │   └── components/
-│   │       ├── TodoList.js      # Todo component
-│   │       └── todo-mockup.html # Static design
-│   └── styles/
-│       └── main.css      # Application styles
+│   │   ├── components/
+│   │   │   ├── PerformancePage.js
+│   │   │   ├── PerformanceTestNoVirtual.js
+│   │   │   └── TodoList.js
+│   │   ├── app.js          # App initialization
+│   │   ├── routes.js       # Route definitions
+│   │   └── store.js        # Global app store
+│   ├── styles/
+│   │   └── main.css        # Application styles
+│   ├── index.html          # App entry point
+│   └── server.py           # Python backend server
 │
-├── test/                 # Test files
+├── test/                   # Test files
 │   ├── test.html
 │   ├── test.js
 │   ├── test_mount.html
 │   └── test_mount.js
 │
-├── docs/                 # Documentation
+├── docs/                   # Documentation
 │   └── [API docs]
 │
-└── README.md            # This file
+└── README.md               # This file
 ```
 
 ---

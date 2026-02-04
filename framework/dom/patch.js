@@ -9,6 +9,23 @@ export function patch(oldVNode, newVNode) {
     return newElement;
   }
 
+  // Check if this is a Component
+  if (typeof oldVNode.tag === 'function') {
+    // It's a component! We need to update existing instance props and re-render
+    const instance = oldVNode.componentInstance;
+    newVNode.componentInstance = instance;
+
+    // Update props
+    instance.props = newVNode.props;
+
+    // Trigger update
+    instance.update();
+
+    // Update element reference
+    newVNode.element = instance._vnode.element;
+    return newVNode.element;
+  }
+
   const element = oldVNode.element;
   newVNode.element = element;
 

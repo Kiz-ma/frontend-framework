@@ -1,5 +1,6 @@
 import { Component } from "../../../framework/common/component.js";
 import { bench } from "../../../framework/dom/bench.js";
+import { VirtualList } from "../../../framework/common/VirtualList.js";
 import { http } from "../../../framework/common/http.js";
 import { store } from "../store.js";
 
@@ -345,36 +346,41 @@ export class TodoList extends Component {
               : `No ${this.state.filter} todos`,
           ]),
         ])
-        : bench(
-          "ul",
-          { className: "todo-list" },
-          filteredTodos.map((todo) =>
-            bench(
-              "li",
-              {
-                key: todo.id,
-                className: todo.done ? "todo-item done" : "todo-item",
-              },
-              [
-                bench("input", {
-                  type: "checkbox",
-                  className: "todo-checkbox",
-                  checked: todo.done,
-                  onClick: () => this.toggleTodo(todo.id),
-                }),
-                bench("span", { className: "todo-text" }, [todo.text]),
-                bench(
-                  "button",
-                  {
-                    className: "delete-button",
-                    onClick: () => this.deleteTodo(todo.id),
-                  },
-                  ["×"],
-                ),
-              ],
-            ),
-          ),
-        ),
+        : bench(VirtualList, {
+          items: filteredTodos,
+          height: 400,
+          itemHeight: 60,
+          renderRow: (todo) => bench(
+            "div", // Changed from 'li' to 'div' for VirtualList compatibility
+            {
+              key: todo.id,
+              className: todo.done ? "todo-item done" : "todo-item",
+              style: {
+                height: '60px', // Enforce fixed height
+                boxSizing: 'border-box',
+                display: 'flex',
+                alignItems: 'center'
+              }
+            },
+            [
+              bench("input", {
+                type: "checkbox",
+                className: "todo-checkbox",
+                checked: todo.done,
+                onClick: () => this.toggleTodo(todo.id),
+              }),
+              bench("span", { className: "todo-text" }, [todo.text]),
+              bench(
+                "button",
+                {
+                  className: "delete-button",
+                  onClick: () => this.deleteTodo(todo.id),
+                },
+                ["×"],
+              ),
+            ],
+          )
+        }),
 
       // Footer with stats
       bench("footer", { className: "todo-footer" }, [
