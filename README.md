@@ -4,7 +4,7 @@
 
 ---
 
-## 🎯 Overview
+## Overview
 
 **Dot.js** is a custom frontend framework that demonstrates the core principles behind modern frameworks like React, Vue, and Angular, it provides:
 
@@ -16,7 +16,7 @@
 
 ---
 
-## 👥 Team
+## Team
 
 - Kristen Järvala - DOM Manipulation (bench, mount)
 - Kenet Jets - State Management (Store, Router)
@@ -24,7 +24,7 @@
 
 ---
 
-## ✨ Features
+## Features
 
 ### Core Framework Features
 
@@ -88,7 +88,7 @@ const newTodo = await http.post('/api/todos', { text: 'Buy milk' });
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 
@@ -148,7 +148,7 @@ app.mountTo('#app');
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 frontend-framework/
@@ -199,14 +199,14 @@ frontend-framework/
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Data Flow
 
 ```
 User Action
     ↓
-Event Handler (onClick, onInput, etc.)
+Event Handler (onClick, onInput, etc...)
     ↓
 Update State (this.state.x = newValue)
     ↓
@@ -242,7 +242,7 @@ UI Updates
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 ### Core Modules
 
@@ -264,26 +264,26 @@ The `example/` folder contains a fully-featured Todo application demonstrating:
 
 ---
 
-## 📊 Current Status
+## Current Status
 
-### ✅ Completed Features
+### Completed Features
 
 | Module | Status | Description |
 |--------|--------|-------------|
-| **bench()** | ✅ Complete | Virtual DOM node creation |
-| **Store** | ✅ Complete | Reactive state with Proxy |
-| **Component** | ✅ Complete | Base class with lifecycle |
-| **http** | ✅ Complete | Full CRUD HTTP wrapper |
-| **Router** | ✅ Complete | Client-side routing |
-| **mount()** | ✅ Complete | DOM rendering |
+| **bench()** |  Complete | Virtual DOM node creation |
+| **Store** |  Complete | Reactive state with Proxy |
+| **Component** |  Complete | Base class with lifecycle |
+| **http** |  Complete | Full CRUD HTTP wrapper |
+| **Router** |  Complete | Client-side routing |
+| **mount()** |  Complete | DOM rendering |
 
-### ⚠️ Known Issues
+### Known Issues
 
 1. **None** - All core features are implemented and verified.
 
 ---
 
-## 🔄 Framework vs Vanilla JavaScript
+## Framework vs Vanilla JavaScript
 
 ### Vanilla JS (120+ lines)
 
@@ -333,7 +333,7 @@ class TodoList extends Component {
 
 ---
 
-## 🚀 Future Enhancements
+## Future Enhancements
 
 ### Potential Improvements
 
@@ -347,7 +347,7 @@ class TodoList extends Component {
 
 ---
 
-## 📖 Additional Resources
+## Additional Resources
 
 - **Reference Book:** "Build a Frontend Web Framework" by Ángel Sola Orbaiceta
 - **Vanilla Version:** See `framework/vanilla-version/` for comparison
@@ -355,7 +355,7 @@ class TodoList extends Component {
 
 ---
 
-## 📄 License
+## License
 
 Educational use only. Built as a learning project.
 
@@ -363,7 +363,7 @@ Educational use only. Built as a learning project.
 
 ---
 
-## ⚡ Performance & Validation
+## Performance & Validation
 
 ### Decision Making
 We made specific architectural choices to ensure high performance without the bloat of modern frameworks:
@@ -392,7 +392,7 @@ We made specific architectural choices to ensure high performance without the bl
 
 ---
 
-## 🛠️ Best Practices
+## Best Practices
 
 When building applications with Dot.js, follow these conventions:
 
