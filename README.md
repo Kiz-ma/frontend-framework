@@ -4,20 +4,6 @@
 
 ---
 
-## 📖 Table of Contents
-
-- [Overview](#overview)
-- [Team](#team)
-- [Features](#features)
-- [Quick Start](#quick-start)
-- [Project Structure](#project-structure)
-- [Architecture](#architecture)
-- [Documentation](#documentation)
-- [Current Status](#current-status)
-- [What We Learned](#what-we-learned)
-
----
-
 ## 🎯 Overview
 
 **Dot.js** is a custom frontend framework that demonstrates the core principles behind modern frameworks like React, Vue, and Angular, it provides:
@@ -422,13 +408,5 @@ When building applications with Dot.js, follow these conventions:
 ### 3. Performance
 - **Keys**: Always provide a unique `key` prop when rendering lists (`bench('li', { key: item.id }`)). This helps the diffing algorithm identify moved items.
 - **Avoid Inline Functions**: For large lists, define handlers as class methods rather than inline arrow functions to reduce garbage collection.
-
----
-
-## 🙏 Acknowledgments
-
-- Ángel Sola Orbaiceta for the reference book
-- Our instructor for the project guidance
-- MDN Web Docs for JavaScript references
 
 ---
