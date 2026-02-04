@@ -236,12 +236,12 @@ UI Updates
 
 ### Core Modules
 
-- **[bench() - Virtual DOM](docs/API_BENCH.md)** - Creating virtual nodes
-- **[mount() - DOM Rendering](docs/API_MOUNT.md)** - Rendering to real DOM
-- **[Store - State Management](docs/API_STORE.md)** - Reactive state
-- **[Component - Base Class](docs/API_COMPONENT.md)** - Component system
-- **[Router - Routing](docs/API_ROUTER.md)** - Client-side navigation
-- **[http - HTTP Utilities](docs/API_HTTP.md)** - API communication
+- bench() - Virtual DOM - Creating virtual nodes
+- mount() - DOM Rendering - Rendering to real DOM
+- Store - State Management - Reactive state
+- Component - Base Class - Component system
+- Router - Routing - Client-side navigation
+- http - HTTP Utilities - API communication
 
 ### Example Application
 
