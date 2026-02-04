@@ -5,8 +5,6 @@ import { bench } from '../../../framework/dom/bench.js';
 export class PerformancePage extends Component {
     constructor() {
         super();
-        // Generate 200,000 dummy items
-        // This is safe for browser pixel limits (approx 33M px)
         this.items = Array.from({ length: 200000 }, (_, i) => ({
             id: i,
             text: `Performance Test Item #${i + 1}`
@@ -18,11 +16,10 @@ export class PerformancePage extends Component {
             bench('h2', {}, [`Rendering ${this.items.length} Items`]),
             bench('p', {}, ['Scroll down fast! The DOM stays light.']),
 
-            // Usage of your VirtualList component
             bench(VirtualList, {
                 items: this.items,
-                height: 500,    // Viewport is 500px tall
-                itemHeight: 50, // Each row is 50px
+                height: 500,
+                itemHeight: 50,
                 renderRow: (item) => bench('div', {
                     style: {
                         height: '50px',

@@ -4,7 +4,6 @@ import { bench } from '../../../framework/dom/bench.js';
 export class PerformanceTestNoVirtual extends Component {
     constructor() {
         super();
-        // Generate the 200,000 items
         this.items = Array.from({ length: 200000 }, (_, i) => ({
             id: i,
             text: `Performance Test Item #${i + 1}`
