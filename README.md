@@ -4,21 +4,6 @@
 
 ---
 
-## Table of Contents
-
-- [About the Project](#about-the-project)
-- [The Team](#the-team)
-- [What We Built](#what-we-built)
-- [How to Run It](#how-to-run-it)
-- [Project Files](#project-files)
-- [How it Works](#how-it-works)
-- [Documentation](#documentation)
-- [Status](#status)
-- [Performance](#performance)
-- [Best Practices](#best-practices)
-
----
-
 ## About the Project
 
 Dot.js is our attempt at building a custom frontend framework. The goal was to understand how libraries like React, Vue, and Angular actually work under the hood. We tried to implement the main features you would expect from a modern framework:
