@@ -42,7 +42,7 @@ export class TodoList extends Component {
       this.state.loading = true;
       this.state.error = null;
 
-      const todos = await http.get("/api/todos");
+      const todos = await http.get("http://localhost:3000/api/todos");
 
       // Update state with loaded todos
       // We need to trigger a re-render
@@ -80,7 +80,7 @@ export class TodoList extends Component {
       this.state.inputValue = ""; // Clear input immediately
 
       // Send to backend
-      const createdTodo = await http.post("/api/todos", newTodo);
+      const createdTodo = await http.post("http://localhost:3000/api/todos", newTodo);
 
       console.log("Todo created:", createdTodo);
 
@@ -115,7 +115,7 @@ export class TodoList extends Component {
       this.state.todos = [...this.state.todos];
 
       // Send to backend
-      const updated = await http.put(`/api/todos/${id}`, todo);
+      const updated = await http.put(`http://localhost:3000/api/todos/${id}`, todo);
 
       console.log("Todo toggled:", updated);
 
@@ -136,7 +136,7 @@ export class TodoList extends Component {
       this.state.todos = this.state.todos.filter((t) => t.id !== id);
 
       // Send to backend
-      await http.delete(`/api/todos/${id}`);
+      await http.delete(`http://localhost:3000/api/todos/${id}`);
 
       console.log("Todo deleted:", id);
 
