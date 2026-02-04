@@ -49,10 +49,10 @@ function writeTodos(data) {
 app.get("/api/todos", (req, res) => {
   try {
     const data = readTodos();
-    console.log("📖 GET /api/todos - Returning", data.todos.length, "todos");
+    console.log("GET /api/todos - Returning", data.todos.length, "todos");
     res.json(data.todos);
   } catch (error) {
-    console.error("❌ Error reading todos:", error);
+    console.error("Error reading todos:", error);
     res.status(500).json({ error: "Failed to read todos" });
   }
 });
@@ -78,10 +78,10 @@ app.post("/api/todos", (req, res) => {
     data.todos.push(newTodo);
     writeTodos(data);
 
-    console.log("✅ POST /api/todos - Created:", newTodo);
+    console.log("POST /api/todos - Created:", newTodo);
     res.status(201).json(newTodo);
   } catch (error) {
-    console.error("❌ Error creating todo:", error);
+    console.error("Error creating todo:", error);
     res.status(500).json({ error: "Failed to create todo" });
   }
 });
@@ -106,12 +106,12 @@ app.put("/api/todos/:id", (req, res) => {
     writeTodos(data);
 
     console.log(
-      "✏️ PUT /api/todos/" + id + " - Updated:",
+      "PUT /api/todos/" + id + " - Updated:",
       data.todos[todoIndex],
     );
     res.json(data.todos[todoIndex]);
   } catch (error) {
-    console.error("❌ Error updating todo:", error);
+    console.error("Error updating todo:", error);
     res.status(500).json({ error: "Failed to update todo" });
   }
 });
@@ -131,10 +131,10 @@ app.delete("/api/todos/:id", (req, res) => {
     const deleted = data.todos.splice(todoIndex, 1)[0];
     writeTodos(data);
 
-    console.log("🗑️ DELETE /api/todos/" + id + " - Deleted:", deleted);
+    console.log("DELETE /api/todos/" + id + " - Deleted:", deleted);
     res.status(204).send(); // No content
   } catch (error) {
-    console.error("❌ Error deleting todo:", error);
+    console.error("Error deleting todo:", error);
     res.status(500).json({ error: "Failed to delete todo" });
   }
 });
@@ -147,8 +147,8 @@ app.get("/api/health", (req, res) => {
 // Start server
 app.listen(PORT, () => {
   console.log("");
-  console.log("🚀 Todo API Server running!");
-  console.log("📍 URL: http://localhost:" + PORT);
+  console.log("Todo API Server running!");
+  console.log("URL: http://localhost:" + PORT);
   console.log("");
   console.log("Available endpoints:");
   console.log("  GET    /api/todos       - Get all todos");

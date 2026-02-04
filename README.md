@@ -194,6 +194,9 @@ We included a "Todo List" application in the `example/` folder to show that the 
 - Dark mode support
 - A backend connection
 
+### Calculator Example
+We also made a simple calculator in `example/calculatorExample/` to test if the state management works for basic math operations. It just uses `bench` and `mount` directly.
+
 ---
 
 ## Status

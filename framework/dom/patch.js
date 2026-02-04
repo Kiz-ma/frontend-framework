@@ -32,7 +32,7 @@ export function patch(oldVNode, newVNode) {
   const oldProps = oldVNode.props || {};
   const newProps = newVNode.props || {};
 
-  // CRITICAL FIX #3: Properly update event handlers
+  // Fix #3: Properly update event handlers
   // Compare old and new handlers and only update if they've changed
   for (const key in newProps) {
     const oldValue = oldProps[key];

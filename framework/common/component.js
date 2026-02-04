@@ -154,7 +154,7 @@ export class Component {
                     background: #fadbd8;
                     font-family: monospace;
                 ">
-                    <strong>❌ Render Error in ${this.constructor.name}:</strong><br>
+                    <strong>Render Error in ${this.constructor.name}:</strong><br>
                     ${error.message}
                 </div>
             `;

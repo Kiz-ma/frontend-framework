@@ -3,10 +3,10 @@ export function mount(vnode, container) {
         ? document.querySelector(container)
         : container;
 
-    // CRITICAL FIX #1: Only set up event delegation ONCE on the root container
-    // Check if this is truly the root app container AND hasn't been set up yet
+    // Fix #1: Set up event delegation once on the root container
+    // Check if this is the root app container and hasn't been set up yet
     if (targetElement.id === 'app' && !window.__appEventDelegationSetup) {
-        console.log('🎯 Setting up event delegation on #app (ONE TIME ONLY)');
+        // console.log('Setting up event delegation on #app (One time setup)');
 
         const events = ['click', 'dblclick', 'input', 'change', 'submit', 'keydown', 'keyup', 'focusin', 'focusout'];
 
@@ -19,10 +19,9 @@ export function mount(vnode, container) {
                     const handlerProp = `_${eventType}`;
 
                     if (target[handlerProp]) {
-                        // CRITICAL: Call handler and immediately return
-                        // This prevents the event from bubbling to duplicate handlers
+                        // Call handler and return to prevent bubbling to duplicate handlers
                         target[handlerProp](event);
-                        return; // Stop here - don't continue bubbling
+                        return;
                     }
 
                     target = target.parentNode;
@@ -33,7 +32,7 @@ export function mount(vnode, container) {
         // Mark globally that event delegation is set up
         window.__appEventDelegationSetup = true;
 
-        // CRITICAL FIX FOR SCROLL: Scroll events don't bubble, so we must use capture
+        // Fix for scroll: Scroll events don't bubble, so we must use capture
         targetElement.addEventListener('scroll', (event) => {
             const target = event.target;
             // Check if the target has a scroll handler attached
@@ -51,7 +50,7 @@ export function mount(vnode, container) {
         // Mount the component's rendered output
         const mountedElement = mount(blueprint, targetElement);
 
-        // CRITICAL FIX: Initialize component internals so update() works
+        // Fix: Initialize component internals so update() works
         componentInstance._vnode = blueprint;
         componentInstance._container = targetElement;
 
@@ -65,8 +64,8 @@ export function mount(vnode, container) {
     // Create the DOM element
     const newElement = document.createElement(vnode.tag);
 
-    // CRITICAL FIX #2: Attach event handlers directly to elements
-    // Store them in a way that can be properly cleaned up during patches
+    // Fix #2: Attach event handlers directly to elements
+    // Store them so they can be cleaned up later
     const props = vnode.props || {};
     for (const [key, value] of Object.entries(props)) {
         if (key.startsWith('on')) {

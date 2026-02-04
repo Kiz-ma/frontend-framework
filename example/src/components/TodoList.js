@@ -38,19 +38,23 @@ export class TodoList extends Component {
    */
   async loadTodos() {
     try {
-      console.log("📡 Loading todos from backend...");
+      console.log("Loading todos from backend...");
       this.state.loading = true;
       this.state.error = null;
 
-      const todos = await http.get("http://localhost:3000/api/todos");
+      const todos = await http.get("/api/todos");
 
+      // Update state with loaded todos
+      // We need to trigger a re-render
       this.state.todos = todos;
       this.state.loading = false;
-      console.log("✅ Loaded", todos.length, "todos from backend");
+      this.state.error = null;
+
+      console.log("Loaded", todos.length, "todos from backend");
     } catch (error) {
-      console.error("❌ Failed to load todos:", error);
-      this.state.error = "Failed to load todos. Is the backend running?";
+      console.error("Failed to load todos:", error);
       this.state.loading = false;
+      this.state.error = "Could not load todos. Is the backend running?";
     }
   }
 
@@ -58,25 +62,38 @@ export class TodoList extends Component {
    * Add a new todo
    */
   async addTodo() {
-    if (!this.state.inputValue || this.state.inputValue.trim().length < 3) {
-      alert("Todo must be at least 3 characters long");
-      return;
-    }
+    const { inputValue } = this.state;
+    if (!inputValue.trim()) return;
 
     try {
-      console.log("📡 Creating todo:", this.state.inputValue);
-
-      const newTodo = await http.post("http://localhost:3000/api/todos", {
-        text: this.state.inputValue.trim(),
+      const newTodo = {
+        text: inputValue.trim(),
         done: false,
-      });
+      };
 
-      console.log("✅ Todo created:", newTodo);
-      this.state.todos = [...this.state.todos, newTodo];
-      this.state.inputValue = "";
+      console.log("Creating todo:", this.state.inputValue);
+
+      // Optimistic update
+      const tempId = Date.now();
+      const optimisticTodo = { ...newTodo, id: tempId };
+      this.state.todos = [...this.state.todos, optimisticTodo];
+      this.state.inputValue = ""; // Clear input immediately
+
+      // Send to backend
+      const createdTodo = await http.post("/api/todos", newTodo);
+
+      console.log("Todo created:", createdTodo);
+
+      // Replace optimistic todo with real one
+      this.state.todos = this.state.todos.map(t =>
+        t.id === tempId ? createdTodo : t
+      );
+
     } catch (error) {
-      console.error("❌ Failed to create todo:", error);
-      alert("Failed to create todo");
+      console.error("Failed to create todo:", error);
+      // Revert optimistic update (simplest way is to reload or filter out tempId)
+      this.loadTodos();
+      alert("Failed to save todo!");
     }
   }
 
@@ -85,22 +102,26 @@ export class TodoList extends Component {
    */
   async toggleTodo(id) {
     try {
-      console.log("📡 Toggling todo:", id);
-
       const todo = this.state.todos.find((t) => t.id === id);
       if (!todo) return;
 
-      const updated = await http.put(`http://localhost:3000/api/todos/${id}`, {
-        done: !todo.done,
-      });
+      console.log("Toggling todo:", id);
 
-      console.log("✅ Todo toggled:", updated);
-      this.state.todos = this.state.todos.map((t) =>
-        t.id === id ? updated : t,
-      );
+      // Optimistic update
+      todo.done = !todo.done;
+
+      // Force update if needed (Proxy should handle it, but deep nested objects can be tricky)
+      // Reassigning array helps trigger watchers if deep watching isn't perfect
+      this.state.todos = [...this.state.todos];
+
+      // Send to backend
+      const updated = await http.put(`/api/todos/${id}`, todo);
+
+      console.log("Todo toggled:", updated);
+
     } catch (error) {
-      console.error("❌ Failed to toggle todo:", error);
-      alert("Failed to update todo");
+      console.error("Failed to toggle todo:", error);
+      this.loadTodos(); // Revert
     }
   }
 
@@ -109,15 +130,19 @@ export class TodoList extends Component {
    */
   async deleteTodo(id) {
     try {
-      console.log("📡 Deleting todo:", id);
+      console.log("Deleting todo:", id);
 
-      await http.delete(`http://localhost:3000/api/todos/${id}`);
-
-      console.log("✅ Todo deleted:", id);
+      // Optimistic update
       this.state.todos = this.state.todos.filter((t) => t.id !== id);
+
+      // Send to backend
+      await http.delete(`/api/todos/${id}`);
+
+      console.log("Todo deleted:", id);
+
     } catch (error) {
-      console.error("❌ Failed to delete todo:", error);
-      alert("Failed to delete todo");
+      console.error("Failed to delete todo:", error);
+      this.loadTodos(); // Revert
     }
   }
 
@@ -169,10 +194,10 @@ export class TodoList extends Component {
     if (loading) {
       return bench("div", { className: "todo-container" }, [
         bench("header", { className: "todo-header" }, [
-          bench("h1", { className: "todo-title" }, ["📝 My Todo List"]),
+          bench("h1", { className: "todo-title" }, ["My Todo List"]),
         ]),
-        bench("div", { className: "empty-state" }, [
-          bench("p", {}, ["⏳"]),
+        bench("div", { className: "loading-spinner" }, [
+          bench("p", {}, ["Loading..."]),
           bench("p", {}, ["Loading todos from backend..."]),
         ]),
       ]);
@@ -182,11 +207,12 @@ export class TodoList extends Component {
     if (error) {
       return bench("div", { className: "todo-container" }, [
         bench("header", { className: "todo-header" }, [
-          bench("h1", { className: "todo-title" }, ["📝 My Todo List"]),
+          bench("h1", { className: "todo-title" }, ["My Todo List"]),
         ]),
-        bench("div", { className: "empty-state" }, [
-          bench("p", {}, ["❌"]),
-          bench("p", {}, [error]),
+
+        // Error message
+        bench("div", { className: "error-banner" }, [
+          bench("p", {}, [`Error: ${error}`]),
           bench(
             "button",
             {
@@ -203,6 +229,7 @@ export class TodoList extends Component {
     const filteredTodos = this.getFilteredTodos();
     const activeTodosCount = this.state.todos.filter((t) => !t.done).length;
     const completedTodosCount = this.state.todos.filter((t) => t.done).length;
+    const totalTodosCount = this.state.todos.length;
 
     const isDark = store.state.theme === 'dark';
     const containerClass = `todo-container${isDark ? ' theme-dark' : ''}`;
@@ -217,19 +244,11 @@ export class TodoList extends Component {
     return bench("div", { className: containerClass }, [
       // Header with performance test links
       bench("header", { className: "todo-header" }, [
-        bench("h1", { className: "todo-title" }, ["📝 My Todo List"]),
-        bench(
-          "p",
-          {
-            style: {
-              color: "white",
-              fontSize: "0.875rem",
-              marginTop: "0.5rem",
-              opacity: "0.9",
-            },
-          },
-          ["🌐 Connected to backend API"],
-        ),
+        bench("h1", { className: "todo-title" }, ["My Todo List"]),
+        // Connection status
+        bench("p", { className: "status-text" }, [
+          "Connected to backend API",
+        ]),
         // Theme Toggle from Global Store
         bench("button", {
           style: {
@@ -252,30 +271,19 @@ export class TodoList extends Component {
           bench(
             "a",
             {
+              className: "test-link fast",
               href: "#/performance",
-              style: {
-                marginRight: "10px",
-                color: "#90EE90",
-                fontWeight: "bold",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-              },
             },
-            ["⚡ Test Virtual List (Fast)"],
+            ["Test Virtual List (Fast)"],
           ),
 
           bench(
             "a",
             {
+              className: "test-link slow",
               href: "#/performance-bad",
-              style: {
-                color: "#FFB6C1",
-                fontWeight: "bold",
-                textDecoration: "none",
-                fontSize: "0.875rem",
-              },
             },
-            ["🐌 Test Brute Force (Slow)"],
+            ["Test Brute Force (Slow)"],
           ),
         ]),
       ]),
@@ -338,7 +346,6 @@ export class TodoList extends Component {
       // Todo list
       filteredTodos.length === 0
         ? bench("div", { className: "empty-state" }, [
-          bench("p", {}, ["🎉"]),
           bench("p", {}, ["No todos here!"]),
           bench("p", { className: "empty-subtitle" }, [
             this.state.filter === "all"
@@ -385,15 +392,11 @@ export class TodoList extends Component {
       // Footer with stats
       bench("footer", { className: "todo-footer" }, [
         bench("div", { className: "todo-stats" }, [
-          bench("span", { className: "stat" }, [
-            `Total: ${this.state.todos.length}`,
-          ]),
+          bench("strong", {}, [`${totalTodosCount} total`]),
           bench("span", { className: "stat-separator" }, ["•"]),
-          bench("span", { className: "stat" }, [`Active: ${activeTodosCount}`]),
+          bench("span", { className: "stat-active" }, [`${activeTodosCount} active`]),
           bench("span", { className: "stat-separator" }, ["•"]),
-          bench("span", { className: "stat" }, [
-            `Done: ${completedTodosCount}`,
-          ]),
+          bench("span", { className: "stat-done" }, [`${completedTodosCount} done`]),
         ]),
       ]),
     ]);
