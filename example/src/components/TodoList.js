@@ -47,7 +47,7 @@ export class TodoList extends Component {
       this.state.loading = true;
       this.state.error = null;
 
-      const todos = await http.get("http://localhost:3000/api/todos");
+      const todos = await http.get("/api/todos");
 
       // Update state with loaded todos
       this.state.todos = todos;
@@ -77,18 +77,16 @@ export class TodoList extends Component {
 
       console.log("Creating todo:", this.state.inputValue);
 
-      // Optimistic update
       const tempId = Date.now();
       const optimisticTodo = { ...newTodo, id: tempId };
       this.state.todos = [...this.state.todos, optimisticTodo];
       this.state.inputValue = ""; // Clear input immediately
 
       // Send to backend
-      const createdTodo = await http.post("http://localhost:3000/api/todos", newTodo);
+      const createdTodo = await http.post("/api/todos", newTodo);
 
       console.log("Todo created:", createdTodo);
 
-      // Replace optimistic todo with real one
       this.state.todos = this.state.todos.map(t =>
         t.id === tempId ? createdTodo : t
       );
@@ -115,7 +113,7 @@ export class TodoList extends Component {
       this.state.todos = [...this.state.todos];
 
       // Send to backend
-      const updated = await http.put(`http://localhost:3000/api/todos/${id}`, todo);
+      const updated = await http.put(`/api/todos/${id}`, todo);
 
       console.log("Todo toggled:", updated);
 
@@ -136,7 +134,7 @@ export class TodoList extends Component {
       this.state.todos = this.state.todos.filter((t) => t.id !== id);
 
       // Send to backend
-      await http.delete(`http://localhost:3000/api/todos/${id}`);
+      await http.delete(`/api/todos/${id}`);
 
       console.log("Todo deleted:", id);
 
@@ -227,7 +225,7 @@ export class TodoList extends Component {
         onSetFilter: (f) => this.setFilter(f)
       }),
 
-      // 4. Todo List (Virtual List is complex, so we keep it here or wrapper it? keeping usage here is fine)
+      // 4. Todo List
       filteredTodos.length === 0
         ? bench("div", { className: "empty-state" }, [
           bench("p", {}, ["No todos here!"]),

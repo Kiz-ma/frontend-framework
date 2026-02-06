@@ -37,7 +37,8 @@ This handles saving your todos.
 python example/server.py
 ```
 
-Open **[http://localhost:8000/example/](http://localhost:8000/example/)** in your browser to see the Todo App.
+Open **[http://localhost:8000/](http://localhost:8000/)** in your browser to see the Todo App.
+Open **[http://localhost:8000/calculatorExample/](http://localhost:8000/calculatorExample/)** in your browser to see the Calculator App.
 
 ---
 

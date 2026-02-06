@@ -4,8 +4,8 @@ import json
 import re
 import os
 
-PORT = 3000
-DATA_FILE = os.path.join(os.path.dirname(__file__), 'backend', 'todos.json')
+PORT = 8000
+DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'backend', 'todos.json')
 
 def read_todos():
     try:
@@ -38,8 +38,24 @@ class TodoHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Content-Type', 'application/json')
             self.end_headers()
             self.wfile.write(json.dumps(todos).encode('utf-8'))
+        elif self.path.startswith('/framework/'):
+            # Serve framework files from the directory above
+            framework_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', self.path.lstrip('/'))
+            if os.path.exists(framework_path) and os.path.isfile(framework_path):
+                self.send_response(200)
+                # Simple content type guessing
+                if framework_path.endswith('.js'):
+                    self.send_header('Content-Type', 'application/javascript')
+                elif framework_path.endswith('.css'):
+                    self.send_header('Content-Type', 'text/css')
+                self.end_headers()
+                with open(framework_path, 'rb') as f:
+                    self.wfile.write(f.read())
+            else:
+                self.send_error(404)
         else:
-            self.send_error(404)
+            # Fallback to serving static files (index.html, etc.)
+            super().do_GET()
 
     def do_POST(self):
         if self.path == '/api/todos':
@@ -118,6 +134,9 @@ def pk_generator():
     return int(time.time() * 1000)
 
 print(f"Starting API Server on port {PORT}")
+# Change directory to the script's directory to serve static files correctly
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
 print(f"Reading data from: {DATA_FILE}")
 print(f"Available endpoints:")
 print(f"  GET    http://localhost:{PORT}/api/todos")
